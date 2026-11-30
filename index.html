@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#04070C" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#E9F0F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#04070C"><meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Andrómeda">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
 <title>Andrómeda</title>
@@ -123,7 +123,6 @@ svg.i{width:1.45em;height:1.45em;stroke:currentColor;fill:none;stroke-width:1.8;
 .app.rm *{animation:none!important;transition-property:opacity,visibility!important}
 
 html{font:-apple-system-body;font-family:"Atkinson Next",system-ui,sans-serif;background:#04070C}
-@media (prefers-color-scheme:light){html{background:#E9F0F5}}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .app{position:fixed;inset:0;border-radius:0}
 /* el texto principal se adapta a pantallas angostas (320 px) */
@@ -246,8 +245,8 @@ input::placeholder{color:var(--mist)!important}
     <div class="row c rise"><button class="go" id="bstart">Empezar</button><button class="tl" data-go="dia">Ver qué quedó pendiente</button></div>
   </div></section>
   <section class="L c" id="L-empty" data-y="540"><div class="veil">
-    <p class="say s28 rise">No tengo nada urgente para proponerte.</p>
-    <p class="meta rise">Contame algo que quieras hacer, o un objetivo, y lo armo en pasos chicos.</p>
+    <p class="say s28 rise">¿Qué querés lograr?</p>
+    <p class="meta rise">Contámelo con tus palabras: lo armo en pasos chicos y te propongo el primero.</p>
     <div class="row c rise"><button class="tl" data-focus="ask">Escribir algo</button></div>
   </div></section>
   <section class="L c" id="L-offline" data-y="540"><div class="veil">
@@ -336,7 +335,7 @@ function drawDay(t,cx,cy,alpha,u){
 function drawGalaxy(t,cx,cy,sc,voice){
   const R=92*sc,c1=cam.col.map(Math.round).join(','),c2=cam.col.map(v=>Math.round(light?v*.7:v+(255-v)*.45)).join(','),gk=light?.45:1;
   const g=ctx.createRadialGradient(cx,cy,0,cx,cy,R*2.2);g.addColorStop(0,`rgba(${c1},${.22*cam.glow*gk})`);g.addColorStop(.45,`rgba(${c1},${.05*cam.glow*gk})`);g.addColorStop(1,`rgba(${c1},0)`);
-  ctx.fillStyle=g;ctx.fillRect(cx-R*2.2,cy-R*2.2,R*4.4,R*4.4);
+  ctx.fillStyle=g;ctx.fillRect(cx-R*2.2,cy-R*2.2,R*4.4,R*4.4);if(!light)ctx.globalCompositeOperation='lighter';
   const ct=Math.cos(1.05),st=Math.sin(1.05);
   for(const p of P){
     const a=p.a+(rm?0:t*cam.spin*(p.arm===-1?1.6:1/(.35+p.r)))+cam.swirl*.9*(1-p.r);
@@ -344,8 +343,8 @@ function drawGalaxy(t,cx,cy,sc,voice){
     const rr=p.r*br*(1-cam.swirl*.12),X=Math.cos(a)*rr,Z=Math.sin(a)*rr,Y2=p.y*ct-Z*st,Z2=p.y*st+Z*ct;
     const per=1/(1.6-Z2*.5),px=cx+X*R*1.45*per,py=cy+Y2*R*1.45*per,d=(Z2+1)/2,core=p.arm===-1;
     const al=Math.min(1,(core?.9:p.arm===-2?.22:.62)*(.5+.5*d)*(.6+.4*cam.glow)*(light?1.4:1)),sz=(core?1.3+d:.8+1.2*d)*Math.max(.8,Math.min(1.5,sc));
-    ctx.fillStyle=`rgba(${core||d>.75?c2:c1},${al})`;ctx.fillRect(px-sz/2,py-sz/2,sz,sz)}
-  const g2=ctx.createRadialGradient(cx,cy,0,cx,cy,R*.5);g2.addColorStop(0,`rgba(${c2},${.45*cam.glow*gk})`);g2.addColorStop(1,`rgba(${c2},0)`);ctx.fillStyle=g2;ctx.beginPath();ctx.arc(cx,cy,R*.5,0,6.283);ctx.fill()}
+    ctx.fillStyle=`rgba(${core||d>.75?c2:c1},${al})`;ctx.beginPath();ctx.arc(px,py,sz*.62,0,6.283);ctx.fill()}
+  ctx.globalCompositeOperation='source-over';const g2=ctx.createRadialGradient(cx,cy,0,cx,cy,R*.5);g2.addColorStop(0,`rgba(${c2},${.45*cam.glow*gk})`);g2.addColorStop(1,`rgba(${c2},0)`);ctx.fillStyle=g2;ctx.beginPath();ctx.arc(cx,cy,R*.5,0,6.283);ctx.fill()}
 function frame(now){
   const t=(now-t0)/1000,k=rm?1:.055,[tx,ty,ts,sp,am,sw,gl,spd,col]=tgt,s=app.dataset.s;
   cam.x=L(cam.x,tx,k);cam.y=L(cam.y,ty,k);cam.s=L(cam.s,ts,k);cam.spin=L(cam.spin,sp,k);cam.amp=L(cam.amp,am,k);cam.swirl=L(cam.swirl,sw,k);cam.glow=L(cam.glow,gl,k);cam.speed=L(cam.speed,spd,k);cam.col=cam.col.map((v,i)=>L(v,col[i],rm?1:.08));
@@ -578,7 +577,7 @@ function set(s){app.dataset.s=s;tgt=S[s]||S.home;wake();tw.forEach(clearTimeout)
 
 /* ---------- Tamaño real de pantalla, tema y texto del sistema ---------- */
 function readEnv(){const fs=parseFloat(getComputedStyle(document.documentElement).fontSize)||16;const k=Math.max(1,Math.min(2,fs/17));app.style.setProperty('--k',k);big=k>=1.5;app.classList.toggle('big',big);
- light=matchMedia('(prefers-color-scheme: light)').matches;app.classList.toggle('light',light);TH=light?PAL.light:PAL.dark;rm=matchMedia('(prefers-reduced-motion: reduce)').matches}
+ light=false;/* siempre oscura: la galaxia es luz y necesita cielo */app.classList.toggle('light',light);TH=light?PAL.light:PAL.dark;rm=matchMedia('(prefers-reduced-motion: reduce)').matches}
 let DOCKTOP=0;
 /* Con el contenido real ya cargado, sube el texto lo justo para que la acción principal quede visible sobre la barra */
 function fitSection(sec){const s=sec.id.slice(2);if(wide||!G[s]||s==='lock'||!sec.classList.contains('c'))return;const y=(big?236:+sec.dataset.y)*H/932;sec.style.top=Math.min(y,DOCKTOP-120)+'px';
@@ -602,6 +601,8 @@ function layout(){readEnv();W=innerWidth;H=innerHeight;wide=W>=900;dev=wide?'pc'
 $$('.L.c').forEach(s=>s.dataset.cn=1);
 addEventListener('resize',layout);matchMedia('(prefers-color-scheme: light)').addEventListener('change',layout);matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',layout);
 G.sec=G.bib;PY.sec=PY.bib;
+/* en pantallas anchas la galaxia crece con el alto disponible */
+const _t=target;target=function(s){const r=_t(s);if(wide){const k=Math.max(1,Math.min(1.4,W/1000,H/560));r[2]*=k}return r};
 /* medido en la app real: la galaxia de las pantallas de lectura quedaba por debajo de un tercio del ancho */
 ['dia','objs','obj','bib','gastos','ajustes','sec'].forEach(k=>{G[k]=G[k].slice();G[k][1]=1.2;G[k][5]=Math.max(G[k][5],.6)});G.propose=G.propose.slice();G.propose[1]=1.05;G.menu=G.menu.slice();G.menu[1]=1.1;G.hoy=G.hoy.slice();G.hoy[1]=.92;['lock','back','empty','offline','error','success'].forEach(k=>{G[k]=G[k].slice();G[k][1]=1.1;G[k][5]=Math.max(G[k][5],.5)});
 
